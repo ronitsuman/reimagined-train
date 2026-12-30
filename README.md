@@ -1,45 +1,41 @@
 # LICEF AI Harness
 
-An explainable process-orchestration foundation for LICEF Health Care / P2sole business workflows.
+Explainable process orchestration foundation for LICEF Health Care / P2sole.
 
-## Current scope
+## Local setup
 
-- Process, subprocess, agent and action registries.
-- Process explanation endpoint showing purpose, responsible agent, steps, action risk and approval policy.
-- Execution preparation with required-input validation.
-- Explicit owner approval/rejection endpoint.
-- Append-only in-process audit timeline.
-- Safety boundary: no payments, stock mutations, price changes, bulk messaging or medical-claim publishing.
-
-## Run locally
+Requires Node.js 20+ and MongoDB (Atlas or local).
 
 ```bash
 npm install
 cp .env.example .env
+```
+
+Set a long random `OWNER_API_KEY`. Set `MONGODB_URI` and `MONGODB_DB`. Then:
+
+```bash
+npm run check
+npm test
 npm run dev
 ```
 
-API base: `http://localhost:3001/api/v1`
+The server refuses to start with the example owner key. Production mode requires MongoDB. Development can use the in-memory store when no MongoDB URI is set.
 
 ## API
 
-- `GET /health`
-- `GET /agents`
-- `GET /processes`
-- `GET /processes/:processId`
-- `GET /processes/:processId/subprocesses`
-- `GET /processes/:processId/explain`
-- `POST /processes/:processId/run` body: `{ "input": { "customerId": "...", "items": [] } }`
-- `GET /executions/:executionId`
-- `GET /executions/:executionId/timeline`
-- `POST /executions/:executionId/approval` body: `{ "decision": "approved", "actor": "owner", "note": "" }`
+- `GET /api/v1/health`
+- `GET /api/v1/agents`
+- `GET /api/v1/processes`
+- `GET /api/v1/processes/:processId`
+- `GET /api/v1/processes/:processId/subprocesses`
+- `GET /api/v1/processes/:processId/explain`
+- `POST /api/v1/processes/:processId/run` body: `{ "input": { "customerId": "...", "items": [] } }`
+- `GET /api/v1/executions/:executionId`
+- `GET /api/v1/executions/:executionId/timeline`
+- `POST /api/v1/executions/:executionId/approval` requires `x-owner-api-key` header; body: `{ "decision": "approved", "actor": "owner", "note": "" }`
 
-## Important limitations
+## Safety and current limitations
 
-This is the first executable foundation, not a production-ready autonomous business operator. The current store is in-memory: executions and audit events disappear on restart. The engine prepares subprocesses but does not yet call external business actions. Approval endpoint is not authenticated yet and must not be exposed publicly. Before production, add MongoDB persistence, owner authentication/authorization, idempotency, action adapters, retries, durable audit storage, rate limiting, secrets management and integration tests against a sandbox.
+The engine prepares process steps; it does not execute payment, inventory mutations, price changes, bulk messaging or medical-claim publication. Approval is protected by a shared owner API key, suitable only as an initial local-development guard. Before internet exposure, replace it with proper user authentication, hashed credentials, role-based authorization, TLS, rate limits and secret rotation. Action adapters, idempotency, retry orchestration and a UI are not yet implemented.
 
-## Architecture
-
-`HTTP routes -> ProcessEngine -> Registries + Policy -> Store`
-
-Every prepared step and approval decision emits an audit event. Explanations are assembled from registered process definitions, policy decisions and stored execution records rather than generated after-the-fact narratives.
+MongoDB stores execution snapshots and audit events in separate collections. Audit events are append-only at the application layer; database permissions should also deny update/delete for the runtime identity.
