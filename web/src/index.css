@@ -1,0 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root{font-family:"DM Sans",system-ui,sans-serif;color:#153044;background:#f4f8f8;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}body{margin:0;min-width:320px}button,input,textarea{font:inherit}button{touch-action:manipulation}
+:focus-visible{outline:3px solid #f0a44b;outline-offset:3px}
+::selection{background:#bdebe5;color:#153044}
+.voice-pulse{animation:pulse 1.7s ease-out infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(8,127,121,.35)}70%{box-shadow:0 0 0 13px rgba(8,127,121,0)}100%{box-shadow:0 0 0 0 rgba(8,127,121,0)}}
+.scrollbar-thin::-webkit-scrollbar{width:6px}.scrollbar-thin::-webkit-scrollbar-thumb{background:#cbd9d8;border-radius:10px}
