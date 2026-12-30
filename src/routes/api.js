@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 
 const runSchema = z.object({ input: z.record(z.unknown()) });
-const decisionSchema = z.object({ decision: z.enum(["approved", "rejected"]), actor: z.string().min(1), note: z.string().optional().default("") });
+const decisionSchema = z.object({ decision: z.enum(["approved", "rejected"]), note: z.string().optional().default("") });
 
 export function createApi(engine, { requireOwner } = {}) {
   const router = Router();
@@ -38,7 +38,7 @@ export function createApi(engine, { requireOwner } = {}) {
   router.post("/executions/:executionId/approval", requireOwner, async (req, res, next) => {
     const parsed = decisionSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { code: "INVALID_BODY", details: parsed.error.flatten() } });
-    try { return res.json({ data: await engine.decide(req.params.executionId, parsed.data.decision, parsed.data.actor, parsed.data.note) }); } catch (error) { return next(error); }
+    try { return res.json({ data: await engine.decide(req.params.executionId, parsed.data.decision, req.ownerId, parsed.data.note) }); } catch (error) { return next(error); }
   });
   return router;
 }
