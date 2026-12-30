@@ -32,7 +32,7 @@ export class MongoStore {
   }
 
   async listAudit(executionId) {
-    return this.auditEvents.find({ executionId }, { projection: { _id: 0 } }).sort({ timestamp: 1, id: 1 }).toArray();
+    return this.auditEvents.find({ executionId }, { projection: { _id: 0 } }).sort({ timestamp: 1, _id: 1 }).toArray();
   }
 
   async close() { await this.client.close(); }
