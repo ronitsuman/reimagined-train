@@ -36,6 +36,6 @@ The server refuses to start with the example owner key. Production mode requires
 
 ## Safety and current limitations
 
-The engine prepares process steps; it does not execute payment, inventory mutations, price changes, bulk messaging or medical-claim publication. Approval is protected by a shared owner API key, suitable only as an initial local-development guard. Before internet exposure, replace it with proper user authentication, hashed credentials, role-based authorization, TLS, rate limits and secret rotation. Action adapters, idempotency, retry orchestration and a UI are not yet implemented.
+The engine prepares process steps; it does not execute payment, inventory mutations, price changes, bulk messaging or medical-claim publication. Approval is protected by a shared owner API key, suitable only as an initial local-development guard. Before internet exposure, replace it with proper user authentication, hashed credentials, role-based authorization, TLS, rate limits and secret rotation. Action adapters, idempotency and retry orchestration are not yet implemented.
 
 MongoDB stores execution snapshots and audit events in separate collections. Audit events are append-only at the application layer; database permissions should also deny update/delete for the runtime identity.
