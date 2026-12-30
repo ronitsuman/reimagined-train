@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { timingSafeEqual } from "node:crypto";
 import { MemoryStore } from "./store/memory-store.js";
 import { ProcessEngine } from "./engine/engine.js";
 import { createApi } from "./routes/api.js";
@@ -11,9 +12,11 @@ export function createApp({ store = new MemoryStore(), ownerApiKey = process.env
   app.use(cors());
   app.use(express.json({ limit: "256kb" }));
   const requireOwner = (req, res, next) => {
-    if (!ownerApiKey || req.get("x-owner-api-key") !== ownerApiKey) {
-      return res.status(401).json({ error: { code: "OWNER_AUTH_REQUIRED", message: "Valid owner credentials are required." } });
-    }
+    const supplied = Buffer.from(req.get("x-owner-api-key") ?? "");
+    const expected = Buffer.from(ownerApiKey ?? "");
+    const valid = expected.length > 0 && supplied.length === expected.length && timingSafeEqual(supplied, expected);
+    if (!valid) return res.status(401).json({ error: { code: "OWNER_AUTH_REQUIRED", message: "Valid owner credentials are required." } });
+    req.ownerId = "owner";
     return next();
   };
   app.use("/api/v1", createApi(engine, { requireOwner }));
