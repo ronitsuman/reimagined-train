@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { timingSafeEqual } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { MemoryStore } from "./store/memory-store.js";
 import { ProcessEngine } from "./engine/engine.js";
 import { createApi } from "./routes/api.js";
@@ -11,6 +12,10 @@ export function createApp({ store = new MemoryStore(), ownerApiKey = process.env
   app.disable("x-powered-by");
   app.use(cors());
   app.use(express.json({ limit: "256kb" }));
+
+  // Serve the first-party operations console from /public.
+  app.use(express.static(fileURLToPath(new URL("../public", import.meta.url))));
+
   const requireOwner = (req, res, next) => {
     const supplied = Buffer.from(req.get("x-owner-api-key") ?? "");
     const expected = Buffer.from(ownerApiKey ?? "");
